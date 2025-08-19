@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Additional styles specific to login page */
+        .login-container {
+            width: 380px;
+            padding: 40px 30px;
+        }
+        
+        .admin-link {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: var(--neon-blue);
+            font-size: 0.8rem;
+            text-decoration: none;
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+        
+        .admin-link:hover {
+            opacity: 1;
+            text-shadow: var(--text-glow);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        
+        <div class="login-header">
+            <h1>SYSTEM LOGIN</h1>
+            <p>ACCESS RESTRICTED TO AUTHORIZED PERSONNEL ONLY</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">USER ID</label>
+                <input type="text" id="username" placeholder="ENTER YOUR ID" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">PASSWORD</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            
+            <div class="remember-forgot">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember">
+                    <label for="remember">REMEMBER ME</label>
+                </div>
+                <div class="forgot-password">
+                    <a href="#">FORGOT PASSWORD?</a>
+                </div>
+            </div>
+            
+            <button type="submit" class="login-button">AUTHENTICATE</button>
+            
+            <div class="divider">OR CONNECT WITH</div>
+            
+            <button type="button" class="google-login" id="google-login">
+                <span class="google-icon"></span>
+                CONTINUE WITH GOOGLE
+            </button>
+            
+            <div class="signup-link">
+                <p>NEW USER? <a href="#">REQUEST ACCESS</a></p>
+            </div>
+        </form>
+    </div>
+
+    <a href="admin.html" class="admin-link">ADMIN ACCESS</a>
+
+    <script>
+        // Store user data in localStorage when form is submitted
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+            
+            // Create user object
+            const user = {
+                username,
+                password, // Note: In real app, never store plain passwords!
+                remember,
+                loginTime: new Date().toISOString(),
+                ip: '192.168.' + Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255) // Simulated IP
+            };
+            
+            // Get existing users or create new array
+            const users = JSON.parse(localStorage.getItem('cyberpunkUsers')) || [];
+            
+            // Add new user
+            users.push(user);
+            
+            // Save to localStorage
+            localStorage.setItem('cyberpunkUsers', JSON.stringify(users));
+            
+            // Show success message
+            alert(`Welcome ${username}! Login successful.`);
+            
+            // Reset form
+            this.reset();
+        });
+
+        // Google Login simulation
+        document.getElementById('google-login').addEventListener('click', function() {
+            const button = this;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<span class="google-icon"></span> CONNECTING TO GOOGLE...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                // Simulate Google user data
+                const googleUser = {
+                    username: 'google_user_' + Math.floor(Math.random() * 1000),
+                    email: 'user' + Math.floor(Math.random() * 1000) + '@gmail.com',
+                    provider: 'Google',
+                    loginTime: new Date().toISOString(),
+                    ip: '172.217.' + Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255)
+                };
+                
+                // Get existing users
+                const users = JSON.parse(localStorage.getItem('cyberpunkUsers')) || [];
+                users.push(googleUser);
+                localStorage.setItem('cyberpunkUsers', JSON.stringify(users));
+                
+                alert(`Google login successful!\nEmail: ${googleUser.email}`);
+                
+                button.innerHTML = originalText;
+                button.disabled = false;
+                button.style.backgroundColor = 'rgba(0, 255, 157, 0.1)';
+                button.style.borderColor = 'var(--neon-green)';
+                button.style.color = 'var(--neon-green)';
+                button.innerHTML = '<span class="google-icon"></span> CONNECTED TO GOOGLE';
+                
+                setTimeout(() => {
+                    button.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    button.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                    button.style.color = 'white';
+                    button.innerHTML = originalText;
+                }, 3000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin-specific styles */
+        .admin-container {
+            width: 90%;
+            max-width: 1200px;
+            padding: 30px;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--neon-blue);
+        }
+        
+        .admin-title h1 {
+            font-size: 2.5rem;
+            color: var(--neon-green);
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .admin-button {
+            padding: 8px 15px;
+            background: rgba(5, 217, 232, 0.2);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .admin-button:hover {
+            background: rgba(5, 217, 232, 0.4);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .admin-button.danger {
+            background: rgba(255, 42, 109, 0.2);
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+        
+        .admin-button.danger:hover {
+            background: rgba(255, 42, 109, 0.4);
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th {
+            background: rgba(5, 217, 232, 0.2);
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--neon-blue);
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(5, 217, 232, 0.2);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(5, 217, 232, 0.1);
+        }
+        
+        .user-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .badge-google {
+            background: rgba(66, 133, 244, 0.2);
+            color: #4285F4;
+            border: 1px solid #4285F4;
+        }
+        
+        .badge-local {
+            background: rgba(255, 42, 109, 0.2);
+            color: var(--neon-pink);
+            border: 1px solid var(--neon-pink);
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--neon-blue);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            color: var(--neon-pink);
+            text-shadow: var(--text-glow);
+        }
+        
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        
+        <div class="admin-header">
+            <div class="admin-title">
+                <h1>USER DATA CONSOLE</h1>
+                <p>SYSTEM ADMINISTRATION PANEL</p>
+            </div>
+            <div class="admin-actions">
+                <button class="admin-button" id="refreshData">REFRESH DATA</button>
+                <button class="admin-button danger" id="clearData">CLEAR ALL DATA</button>
+            </div>
+        </div>
+        
+        <div class="data-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username/Email</th>
+                        <th>Login Method</th>
+                        <th>Login Time</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody id="userData">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <a href="index.html" class="back-link">← BACK TO LOGIN</a>
+    </div>
+
+    <script>
+        // Display user data
+        function displayUserData() {
+            const users = JSON.parse(localStorage.getItem('cyberpunkUsers')) || [];
+            const tableBody = document.getElementById('userData');
+            
+            tableBody.innerHTML = '';
+            
+            if (users.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No user data available</td></tr>';
+                return;
+            }
+            
+            users.forEach((user, index) => {
+                const row = document.createElement('tr');
+                
+                // Determine login method
+                const isGoogleUser = user.hasOwnProperty('provider');
+                const loginMethod = isGoogleUser ? 
+                    `<span class="user-badge badge-google">${user.provider}</span>` : 
+                    `<span class="user-badge badge-local">Local</span>`;
+                
+                // Format login time
+                const loginTime = new Date(user.loginTime);
+                const formattedTime = loginTime.toLocaleString();
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${isGoogleUser ? user.email : user.username}</td>
+                    <td>${loginMethod}</td>
+                    <td>${formattedTime}</td>
+                    <td>${user.ip}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Refresh data
+        document.getElementById('refreshData').addEventListener('click', displayUserData);
+        
+        // Clear data with confirmation
+        document.getElementById('clearData').addEventListener('click', function() {
+            if (confirm('WARNING: This will permanently delete all user data.\nAre you sure?')) {
+                localStorage.removeItem('cyberpunkUsers');
+                displayUserData();
+                
+                // Visual feedback
+                const button = this;
+                button.textContent = 'DATA CLEARED!';
+                setTimeout(() => {
+                    button.textContent = 'CLEAR ALL DATA';
+                }, 2000);
+            }
+        });
+        
+        // Initial data load
+        displayUserData();
+    </script>
+</body>
+</html>
